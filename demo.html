@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Service Installer 使用演示</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            padding: 40px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .title-slide {
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+        }
+
+        .title-slide h1 {
+            font-size: 52px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #58a6ff, #3fb950, #58a6ff);
+            background-size: 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes gradient {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .title-slide .subtitle {
+            font-size: 20px;
+            color: #8b949e;
+            margin-bottom: 32px;
+        }
+
+        .title-slide .badge {
+            display: inline-block;
+            background: rgba(56, 139, 253, 0.15);
+            border: 1px solid rgba(56, 139, 253, 0.4);
+            color: #58a6ff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Terminal Style */
+        .terminal {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .terminal-header {
+            background: #21262d;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red {
+            background: #f85149;
+        }
+
+        .dot-yellow {
+            background: #d29922;
+        }
+
+        .dot-green {
+            background: #3fb950;
+        }
+
+        .terminal-title {
+            margin-left: 8px;
+            font-size: 13px;
+            color: #8b949e;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .terminal-body {
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            min-height: 300px;
+            overflow-y: auto;
+        }
+
+        .cmd {
+            color: #3fb950;
+        }
+
+        .comment {
+            color: #8b949e;
+        }
+
+        .output {
+            color: #c9d1d9;
+        }
+
+        .info {
+            color: #58a6ff;
+        }
+
+        .warn {
+            color: #d29922;
+        }
+
+        .error {
+            color: #f85149;
+        }
+
+        .success {
+            color: #3fb950;
+            font-weight: bold;
+        }
+
+        .prompt {
+            color: #79c0ff;
+        }
+
+        .highlight {
+            color: #f0883e;
+            font-weight: bold;
+        }
+
+        .slide-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #f0f6fc;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .slide-number {
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            color: #484f58;
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Feature grid */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            max-width: 900px;
+            width: 90%;
+        }
+
+        .feature-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: #58a6ff;
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .feature-name {
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-bottom: 6px;
+        }
+
+        .feature-desc {
+            font-size: 12px;
+            color: #8b949e;
+        }
+
+        /* Architecture diagram */
+        .arch-box {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 24px;
+            max-width: 850px;
+            width: 90%;
+        }
+
+        .arch-layer {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            justify-content: center;
+        }
+
+        .arch-item {
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            text-align: center;
+            color: #c9d1d9;
+            min-width: 120px;
+        }
+
+        .arch-item.main {
+            border-color: #58a6ff;
+            color: #58a6ff;
+        }
+
+        .arch-item.lib {
+            border-color: #3fb950;
+            color: #3fb950;
+        }
+
+        .arch-item.conf {
+            border-color: #d29922;
+            color: #d29922;
+        }
+
+        .arch-arrow {
+            text-align: center;
+            color: #484f58;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        /* Navigation */
+        .nav-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #484f58;
+            font-size: 13px;
+        }
+
+        .nav-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(48, 54, 61, 0.6);
+            border: 1px solid #30363d;
+            color: #8b949e;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: #21262d;
+            color: #f0f6fc;
+            border-color: #58a6ff;
+        }
+
+        .nav-prev {
+            left: 16px;
+        }
+
+        .nav-next {
+            right: 16px;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #58a6ff, #3fb950);
+            transition: width 0.4s ease;
+        }
+
+        /* Auto play indicator */
+        .auto-play {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #8b949e;
+            font-size: 12px;
+        }
+
+        .auto-play .dot {
+            width: 8px;
+            height: 8px;
+            background: #3fb950;
+            border-radius: 50%;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="auto-play" id="autoPlayIndicator">
+        <div class="dot"></div> 自动播放中
+    </div>
+
+    <!-- Slide 1: Title -->
+    <div class="slide title-slide active" id="slide-1">
+        <h1>Auto Service Installer</h1>
+        <p class="subtitle">openEuler 24.03 LTS SP3 · 自动识别服务压缩包解压安装插件</p>
+        <span class="badge">v1.0.0 · Bash Plugin</span>
+    </div>
+
+    <!-- Slide 2: Features -->
+    <div class="slide" id="slide-2">
+        <h2 class="slide-title">✨ 核心功能</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <div class="feature-name">格式自动识别</div>
+                <div class="feature-desc">支持 tar.gz / bz2 / xz / zip / rpm</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🧠</div>
+                <div class="feature-name">服务智能识别</div>
+                <div class="feature-desc">文件名 + 目录结构双重匹配</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚙️</div>
+                <div class="feature-name">一键安装</div>
+                <div class="feature-desc">自动部署到 /usr/local/&lt;service&gt;</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔧</div>
+                <div class="feature-name">systemd 集成</div>
+                <div class="feature-desc">自动生成 unit 文件，开机自启</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <div class="feature-name">批量安装</div>
+                <div class="feature-desc">扫描目录，一次处理所有包</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👀</div>
+                <div class="feature-name">预览模式</div>
+                <div class="feature-desc">dry-run 只分析不安装</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Architecture -->
+    <div class="slide" id="slide-3">
+        <h2 class="slide-title">🏗️ 插件架构</h2>
+        <div class="arch-box">
+            <div class="arch-layer">
+                <div class="arch-item main">service installation.sh<br><small>主入口</small></div>
+            </div>
+            <div class="arch-arrow">▼</div>
+            <div class="arch-layer">
+                <div class="arch-item lib">archive_detector.sh<br><small>格式检测</small></div>
+                <div class="arch-item lib">extractor.sh<br><small>解压模块</small></div>
+                <div class="arch-item lib">service_identifier.sh<br><small>服务识别</small></div>
+            </div>
+            <div class="arch-arrow">▼</div>
+            <div class="arch-layer">
+                <div class="arch-item lib">installer.sh<br><small>安装部署</small></div>
+                <div class="arch-item lib">systemd_generator.sh<br><small>Unit 生成</small></div>
+                <div class="arch-item lib">utils.sh<br><small>公共工具</small></div>
+            </div>
+            <div class="arch-arrow">▼</div>
+            <div class="arch-layer">
+                <div class="arch-item conf">config.conf<br><small>全局配置</small></div>
+                <div class="arch-item conf">service_rules.conf<br><small>服务规则</small></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Demo - Help -->
+    <div class="slide" id="slide-4">
+        <h2 class="slide-title">📖 步骤一：查看帮助</h2>
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot dot-red"></div>
+                <div class="terminal-dot dot-yellow"></div>
+                <div class="terminal-dot dot-green"></div>
+                <span class="terminal-title">root@openeuler ~</span>
+            </div>
+            <div class="terminal-body">
+                <span class="prompt">[root@openeuler]# </span><span class="cmd">./"service installation.sh"
+                    --help</span><br><br>
+                <span class="output">╔══════════════════════════════════════════════════╗</span><br>
+                <span class="output">║ Auto Service Installer v1.0.0 ║</span><br>
+                <span class="output">║ openEuler 24.03 LTS SP3 专用 ║</span><br>
+                <span class="output">╚══════════════════════════════════════════════════╝</span><br><br>
+                <span class="output">用法:</span><br>
+                <span class="output"> ./"service installation.sh" [选项] &lt;压缩包文件&gt;</span><br>
+                <span class="output"> ./"service installation.sh" --scan &lt;目录&gt;</span><br><br>
+                <span class="output">选项:</span><br>
+                <span class="output"> -h, --help 显示此帮助信息</span><br>
+                <span class="output"> -d, --dry-run 预览模式</span><br>
+                <span class="output"> -s, --scan &lt;dir&gt; 扫描目录</span><br>
+                <span class="output"> -y, --yes 跳过确认</span><br>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Demo - Dry Run -->
+    <div class="slide" id="slide-5">
+        <h2 class="slide-title">👀 步骤二：预览模式 (dry-run)</h2>
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot dot-red"></div>
+                <div class="terminal-dot dot-yellow"></div>
+                <div class="terminal-dot dot-green"></div>
+                <span class="terminal-title">root@openeuler ~</span>
+            </div>
+            <div class="terminal-body">
+                <span class="prompt">[root@openeuler]# </span><span class="cmd">./"service installation.sh" --dry-run
+                    nginx-1.24.0.tar.gz</span><br><br>
+                <span class="info">[INFO] 处理文件: nginx-1.24.0.tar.gz</span><br><br>
+                <span class="highlight">>>> 步骤 1/4 — 检测压缩包格式</span><br>
+                <span class="success">[OK] 格式识别: tar.gz</span><br><br>
+                <span class="highlight">>>> 步骤 2/4 — 解压文件</span><br>
+                <span class="success">[OK] 解压完成</span><br><br>
+                <span class="highlight">>>> 步骤 3/4 — 识别服务类型</span><br>
+                <span class="info">[INFO] 文件名匹配到服务: nginx</span><br>
+                <span class="info">[INFO] 目录结构匹配到服务: nginx</span><br>
+                <span class="success">[OK] 双重匹配确认服务: nginx</span><br><br>
+                <span class="output">════════════════════════════════════════</span><br>
+                <span class="output"> 文件: nginx-1.24.0.tar.gz</span><br>
+                <span class="output"> 格式: tar.gz</span><br>
+                <span class="output"> 服务: </span><span class="success">nginx</span><br>
+                <span class="output"> 端口: 80</span><br>
+                <span class="output">════════════════════════════════════════</span><br><br>
+                <span class="info">[INFO] 预览模式 — 不执行实际安装</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Demo - Install -->
+    <div class="slide" id="slide-6">
+        <h2 class="slide-title">🚀 步骤三：执行安装</h2>
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot dot-red"></div>
+                <div class="terminal-dot dot-yellow"></div>
+                <div class="terminal-dot dot-green"></div>
+                <span class="terminal-title">root@openeuler ~</span>
+            </div>
+            <div class="terminal-body">
+                <span class="prompt">[root@openeuler]# </span><span class="cmd">sudo ./"service installation.sh" -y
+                    nginx-1.24.0.tar.gz</span><br><br>
+                <span class="highlight">>>> 步骤 4/4 — 安装服务</span><br>
+                <span class="info">[INFO] 安装二进制服务: nginx → /usr/local/nginx</span><br>
+                <span class="info">[INFO] 创建系统用户: nginx</span><br>
+                <span class="success">[OK] 用户 nginx 创建成功</span><br>
+                <span class="info">[INFO] 已设置可执行权限: /usr/local/nginx/sbin/nginx</span><br><br>
+                <span class="highlight">>>> 生成 systemd unit 文件</span><br>
+                <span class="success">[OK] /etc/systemd/system/nginx.service 已生成</span><br>
+                <span class="info">[INFO] 已执行 systemctl daemon-reload</span><br>
+                <span class="success">[OK] 服务 nginx 已设为开机自启</span><br><br>
+                <span class="output">════════════════════════════════════════</span><br>
+                <span class="success"> ✔ 服务 nginx 安装完成!</span><br>
+                <span class="output">════════════════════════════════════════</span><br><br>
+                <span class="output"> 常用命令:</span><br>
+                <span class="output"> systemctl start nginx</span><br>
+                <span class="output"> systemctl stop nginx</span><br>
+                <span class="output"> systemctl status nginx</span><br>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Demo - Scan -->
+    <div class="slide" id="slide-7">
+        <h2 class="slide-title">📋 步骤四：批量扫描安装</h2>
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot dot-red"></div>
+                <div class="terminal-dot dot-yellow"></div>
+                <div class="terminal-dot dot-green"></div>
+                <span class="terminal-title">root@openeuler ~</span>
+            </div>
+            <div class="terminal-body">
+                <span class="prompt">[root@openeuler]# </span><span class="cmd">./ "service installation.sh" --scan
+                    /opt/packages/</span><br><br>
+                <span class="info">[INFO] 扫描目录: /opt/packages/</span><br>
+                <span class="info">[INFO] 找到 3 个压缩包:</span><br><br>
+                <span class="info"> [1]</span><span class="output"> nginx-1.24.0.tar.gz (tar.gz)</span><br>
+                <span class="info"> [2]</span><span class="output"> redis-7.2.4.tar.gz (tar.gz)</span><br>
+                <span class="info"> [3]</span><span class="output"> mysql-community-server.rpm (rpm)</span><br><br>
+                <span class="comment">... 逐一自动安装 ...</span><br><br>
+                <span class="output">════════════════════════════════════════</span><br>
+                <span class="output"> 批量安装完成</span><br>
+                <span class="output"> 成功: </span><span class="success">3</span><span class="output"> 失败: </span><span
+                    class="error">0</span><span class="output"> 总计: 3</span><br>
+                <span class="output">════════════════════════════════════════</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Summary -->
+    <div class="slide title-slide" id="slide-8">
+        <h1>开始使用 🎉</h1>
+        <p class="subtitle" style="max-width: 600px; text-align: center;">
+            将 auto-service-installer/ 目录上传到 openEuler 服务器<br>
+            即可开始自动识别和安装服务压缩包
+        </p>
+        <div style="margin-top: 24px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #8b949e;">
+            <span class="cmd">chmod +x "service installation.sh" && sudo ./"service installation.sh" --help</span>
+        </div>
+    </div>
+
+    <button class="nav-btn nav-prev" onclick="prevSlide()">◀</button>
+    <button class="nav-btn nav-next" onclick="nextSlide()">▶</button>
+    <div class="slide-number" id="slideNumber">1 / 8</div>
+    <div class="nav-hint">按 ← → 方向键翻页，或点击两侧箭头</div>
+
+    <script>
+        const totalSlides = 8;
+        let current = 1;
+        let autoPlayTimer = null;
+
+        function showSlide(n) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById(`slide-${n}`).classList.add('active');
+            document.getElementById('slideNumber').textContent = `${n} / ${totalSlides}`;
+            document.getElementById('progressBar').style.width = `${(n / totalSlides) * 100}%`;
+        }
+
+        function nextSlide() {
+            if (current < totalSlides) { current++; showSlide(current); }
+        }
+
+        function prevSlide() {
+            if (current > 1) { current--; showSlide(current); }
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { nextSlide(); stopAutoPlay(); }
+            if (e.key === 'ArrowLeft') { prevSlide(); stopAutoPlay(); }
+        });
+
+        // Auto-play: advance every 4 seconds
+        function startAutoPlay() {
+            autoPlayTimer = setInterval(() => {
+                if (current < totalSlides) {
+                    nextSlide();
+                } else {
+                    stopAutoPlay();
+                }
+            }, 4000);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+                document.getElementById('autoPlayIndicator').style.display = 'none';
+            }
+        }
+
+        // Start auto-play on load
+        startAutoPlay();
+    </script>
+</body>
+
+</html>
